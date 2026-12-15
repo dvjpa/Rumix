@@ -1,0 +1,157 @@
+{% extends "rumix/base.html" %}
+{% block title %}Suporte - Rumix{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row g-4">
+    <!-- Coluna 1: Bot Automatizado de Abertura de Ticket (para Usuários) -->
+    {% if not user.is_superuser and not user.is_staff %}
+    <div class="col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-success text-white py-3 d-flex align-items-center justify-content-between">
+          <h5 class="mb-0 fw-bold"><i class="fa-solid fa-robot me-2"></i>Assistente Virtual Rumix</h5>
+          <span class="badge bg-light text-success">Online</span>
+        </div>
+        <div class="card-body p-3 bg-light" id="botChatBox" style="height: 330px; overflow-y: auto;">
+          <div class="mb-3">
+            <div class="p-3 bg-white rounded shadow-sm border-start border-4 border-success small">
+              <strong><i class="fa-solid fa-robot text-success me-1"></i> Bot Rumix:</strong><br>
+              Olá, <strong>{{ user.first_name|default:user.username }}</strong>! Sou o assistente automático do suporte.<br>
+              Qual assunto você deseja tratar com os administradores?
+            </div>
+            <div class="mt-2 d-flex flex-wrap gap-1" id="botOptions">
+              <button type="button" class="btn btn-sm btn-outline-success" onclick="selecionarCategoria('Alteração de Dados Cadastrais')">Alterar Dados Cadastrais</button>
+              <button type="button" class="btn btn-sm btn-outline-success" onclick="selecionarCategoria('Ajuste em Fazenda ou Animal')">Fazenda ou Animal</button>
+              <button type="button" class="btn btn-sm btn-outline-success" onclick="selecionarCategoria('Problema no Comércio / Anúncio')">Comércio / Anúncio</button>
+              <button type="button" class="btn btn-sm btn-outline-success" onclick="selecionarCategoria('Dúvida ou Outro Assunto')">Outro Assunto</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-white p-3">
+          <form method="post" id="botTicketForm">
+            {% csrf_token %}
+            <input type="hidden" name="acao" value="abrir_ticket">
+            <input type="hidden" name="assunto" id="botAssuntoInput" required>
+            <div id="botStep2" class="d-none">
+              <textarea name="descricao" id="botDescricaoInput" rows="2" class="form-control mb-2" placeholder="Descreva os detalhes da sua solicitação..." required></textarea>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="autoriza_alteracao" id="autorizaCheck" checked>
+                <label class="form-check-label small" for="autorizaCheck">
+                  Autorizo o administrador a alterar meus dados não confidenciais para resolver este chamado.
+                </label>
+              </div>
+              <button type="submit" class="btn btn-success w-100 fw-bold">
+                <i class="fa-solid fa-ticket me-1"></i> Finalizar e Abrir Ticket com Admin
+              </button>
+            </div>
+            <div id="botStep1Hint" class="text-muted small text-center">
+              Selecione uma opção acima para iniciar o atendimento.
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Coluna 2: Atendimento Direto com Administradores -->
+    <div class="{% if user.is_superuser or user.is_staff %}col-12{% else %}col-lg-7{% endif %}">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold text-success">
+            <i class="fa-solid fa-headset me-2"></i>
+            {% if user.is_superuser or user.is_staff %}Central de Suporte ao Usuário (Admin){% else %}Meus Atendimentos com a Administração{% endif %}
+          </h5>
+          {% if user.is_superuser or user.is_staff %}
+            <a href="/admin/" class="btn btn-sm btn-outline-success fw-bold">
+              <i class="fa-solid fa-shield-halved me-1"></i> Gerenciar Contas / Dados
+            </a>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          {% for t in tickets %}
+            <div class="border rounded p-3 mb-3 {% if t.status == 'RESOLVIDO' %}bg-light{% else %}bg-white shadow-sm{% endif %}">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <span class="badge {% if t.status == 'ABERTO' %}bg-warning text-dark{% elif t.status == 'EM_ANDAMENTO' %}bg-primary{% else %}bg-secondary{% endif %} me-1">
+                    {{ t.get_status_display }}
+                  </span>
+                  <strong>Ticket #{{ t.id }} — {{ t.assunto }}</strong>
+                  {% if user.is_superuser or user.is_staff %}
+                    <div class="small text-muted mt-1">
+                      Usuário: <strong>{{ t.usuario.username }}</strong> ({{ t.usuario.email }})
+                      {% if t.autoriza_alteracao %}<span class="badge bg-success ms-1">Alteração Autorizada</span>{% endif %}
+                    </div>
+                  {% endif %}
+                </div>
+                <small class="text-muted">{{ t.criado_em|date:"d/m/Y H:i" }}</small>
+              </div>
+
+              <!-- Histórico da conversa do ticket -->
+              <div class="bg-light rounded p-2 mb-2" style="max-height: 220px; overflow-y: auto;">
+                <div class="mb-2 small">
+                  <strong class="text-dark">{{ t.usuario.username }}:</strong> {{ t.descricao }}
+                </div>
+                {% for m in t.mensagens.all %}
+                  <div class="mb-1 small {% if m.autor.is_superuser or m.autor.is_staff %}text-success{% elif m.is_bot %}text-muted fst-italic{% else %}text-dark{% endif %}">
+                    <strong>
+                      {% if m.is_bot %}<i class="fa-solid fa-robot me-1"></i>Bot Rumix{% elif m.autor.is_superuser or m.autor.is_staff %}<i class="fa-solid fa-shield-halved me-1"></i>Admin ({{ m.autor.username }}){% else %}{{ m.autor.username }}{% endif %}:
+                    </strong>
+                    {{ m.texto }}
+                    <span class="text-muted" style="font-size: 0.72rem;">({{ m.criado_em|date:"d/m H:i" }})</span>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <!-- Formulário de resposta direta (Admin <-> Usuário) -->
+              {% if t.status != 'RESOLVIDO' or user.is_superuser or user.is_staff %}
+              <form method="post" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="responder_ticket">
+                <input type="hidden" name="ticket_id" value="{{ t.id }}">
+                <input type="text" name="mensagem" class="form-control form-control-sm" placeholder="{% if user.is_superuser or user.is_staff %}Responder ao usuário...{% else %}Enviar mensagem para o administrador...{% endif %}" required>
+                {% if user.is_superuser or user.is_staff %}
+                  <select name="novo_status" class="form-select form-select-sm" style="max-width: 165px;">
+                    <option value="EM_ANDAMENTO" {% if t.status == 'EM_ANDAMENTO' %}selected{% endif %}>Em Andamento</option>
+                    <option value="RESOLVIDO" {% if t.status == 'RESOLVIDO' %}selected{% endif %}>Marcar Resolvido</option>
+                    <option value="ABERTO" {% if t.status == 'ABERTO' %}selected{% endif %}>Manter Aberto</option>
+                  </select>
+                {% endif %}
+                <button type="submit" class="btn btn-sm btn-success fw-bold">Enviar</button>
+              </form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="text-center text-muted py-4">
+              Nenhum atendimento registrado até o momento.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function selecionarCategoria(categoria) {
+  document.getElementById('botAssuntoInput').value = categoria;
+  document.getElementById('botOptions').classList.add('d-none');
+  document.getElementById('botStep1Hint').classList.add('d-none');
+  document.getElementById('botStep2').classList.remove('d-none');
+
+  const box = document.getElementById('botChatBox');
+  box.innerHTML += `
+    <div class="mb-2 text-end">
+      <span class="d-inline-block p-2 bg-success text-white rounded small">${categoria}</span>
+    </div>
+    <div class="mb-2">
+      <div class="p-3 bg-white rounded shadow-sm border-start border-4 border-success small">
+        <strong><i class="fa-solid fa-robot text-success me-1"></i> Bot Rumix:</strong><br>
+        Perfeito! Escreva abaixo os detalhes do que você precisa. Assim que enviar, abrirei seu ticket e notificarei um administrador para falar diretamente com você.
+      </div>
+    </div>
+  `;
+  box.scrollTop = box.scrollHeight;
+  document.getElementById('botDescricaoInput').focus();
+}
+</script>
+{% endblock %}

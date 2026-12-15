@@ -22,6 +22,7 @@ body {
   color: var(--text);
   font-family: 'Inter', system-ui, sans-serif;
   line-height: 1.55;
+  overflow-x: hidden;
 }
 
 /* NAVBAR */
@@ -124,10 +125,11 @@ body.dark .perfil-card {
 }
 
 /* CARDS E FORMULÁRIOS */
-.card, .form-card, .card-body form {
+.card, .form-card {
   background: var(--bg-card);
   border-radius: var(--radius-uni);
-  padding: 2.5rem;
+  padding: 1.5rem;
+  width: 100%;
   max-width: 480px;
   margin: 2rem auto;
   color: var(--text);
@@ -175,7 +177,7 @@ body.dark .perfil-card {
   font-size: 1rem;
   border-radius: 10px;
   font-weight: 600;
-  min-width: 140px;
+  min-width: 0;
   text-align: center;
   transition: 0.3s ease;
   cursor: pointer;

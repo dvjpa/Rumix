@@ -149,9 +149,9 @@
                         {{ announcement.desired_item_desc }}
                     </div>
                     {% if user.is_authenticated and user != announcement.seller %}
-                        <button class="btn btn-warning w-100 fw-bold text-dark">
-                            <i class="fa-solid fa-comments me-1"></i> Propor Troca
-                        </button>
+                        <a href="{% url 'chat:iniciar' announcement.seller.id %}" class="btn btn-warning w-100 fw-bold text-dark">
+                            <i class="fa-solid fa-comments me-1"></i> Propor Troca no Chat
+                        </a>
                     {% endif %}
                 {% endif %}
 

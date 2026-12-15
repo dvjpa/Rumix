@@ -70,7 +70,16 @@ def usuarios_detalhar(request, id):
 @login_required(login_url='usuarios:login')
 @permission_required("usuarios.change_usuario", raise_exception=True)
 def usuarios_editar(request, id):
+    from .models import TicketSuporte
     usuario = get_object_or_404(Usuario, id=id)
+    tem_ticket = TicketSuporte.objects.filter(
+        usuario=usuario,
+        autoriza_alteracao=True,
+        status__in=[TicketSuporte.Status.ABERTO, TicketSuporte.Status.EM_ANDAMENTO]
+    ).exists()
+    if usuario.id != request.user.id and not tem_ticket:
+        messages.error(request, "Alteração bloqueada: este usuário não possui um ticket de suporte ativo autorizando mudanças.")
+        return redirect("usuarios:usuarios")
     if request.method == "POST":
         form = UsuarioForm(request.POST, request.FILES, instance=usuario)
         if form.is_valid():
@@ -118,3 +127,61 @@ def editar_perfil(request):
         "titulo": "Editar Perfil",
         "form": form
     })
+
+
+@login_required(login_url='usuarios:login')
+def suporte(request):
+    from .models import TicketSuporte, MensagemSuporte
+    is_admin = request.user.is_superuser or request.user.is_staff
+
+    if request.method == "POST":
+        acao = request.POST.get("acao", "abrir_ticket")
+
+        if acao == "abrir_ticket" and not is_admin:
+            assunto = request.POST.get("assunto", "").strip()
+            descricao = request.POST.get("descricao", "").strip()
+            autoriza = request.POST.get("autoriza_alteracao") == "on"
+            if assunto and descricao:
+                ticket = TicketSuporte.objects.create(
+                    usuario=request.user,
+                    assunto=assunto,
+                    descricao=descricao,
+                    autoriza_alteracao=autoriza,
+                )
+                MensagemSuporte.objects.create(
+                    ticket=ticket,
+                    autor=request.user,
+                    is_bot=True,
+                    texto=f"Ticket #{ticket.id} aberto automaticamente pelo Assistente Rumix. Um administrador responderá por aqui em breve."
+                )
+                messages.success(request, f"Ticket #{ticket.id} aberto! Acompanhe a resposta do administrador abaixo.")
+                return redirect("usuarios:suporte")
+            messages.error(request, "Selecione um assunto e descreva sua solicitação.")
+
+        elif acao == "responder_ticket":
+            ticket_id = request.POST.get("ticket_id")
+            texto = request.POST.get("mensagem", "").strip()
+            ticket = get_object_or_404(TicketSuporte, id=ticket_id)
+            if is_admin or ticket.usuario_id == request.user.id:
+                if texto:
+                    MensagemSuporte.objects.create(
+                        ticket=ticket,
+                        autor=request.user,
+                        texto=texto,
+                    )
+                if is_admin:
+                    novo_status = request.POST.get("novo_status")
+                    if novo_status in [TicketSuporte.Status.ABERTO, TicketSuporte.Status.EM_ANDAMENTO, TicketSuporte.Status.RESOLVIDO]:
+                        ticket.status = novo_status
+                    if texto:
+                        ticket.resposta_admin = texto
+                    ticket.save()
+                messages.success(request, "Mensagem enviada no atendimento.")
+            return redirect("usuarios:suporte")
+
+    if is_admin:
+        tickets = TicketSuporte.objects.select_related("usuario").prefetch_related("mensagens__autor").all()
+    else:
+        tickets = TicketSuporte.objects.filter(usuario=request.user).prefetch_related("mensagens__autor")
+
+    return render(request, "usuarios/suporte.html", {"tickets": tickets})

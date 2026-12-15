@@ -71,6 +71,20 @@
               <i class="fa-solid fa-cow me-1"></i>Animais
             </a>
           </li>
+          {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'suporte' %}active{% endif %}" href="{% url 'usuarios:suporte' %}">
+              <i class="fa-solid fa-headset me-1"></i>Suporte
+            </a>
+          </li>
+          {% if not user.is_superuser and not user.is_staff %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.namespace == 'chat' %}active{% endif %}" href="{% url 'chat:index' %}">
+              <i class="fa-solid fa-comments me-1"></i>Chat <span id="nav-chat-badge" class="badge bg-danger rounded-pill d-none">0</span>
+            </a>
+          </li>
+          {% endif %}
+          {% endif %}
           <li class="nav-item">
             <a class="nav-link {% if request.resolver_match.namespace == 'fazendas' %}active{% endif %}" href="{% url 'fazendas:lista' %}">
               <i class="fa-solid fa-tractor me-1"></i>Fazendas
@@ -83,10 +97,9 @@
               <i class="fa-solid fa-store me-1"></i>Comércio
             </a>
           </li>
-
           <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.namespace == 'rumix' and request.resolver_match.url_name == 'sobre' %}active{% endif %}" href="{% url 'rumix:sobre' %}">
-              <i class="fa-solid fa-handshake me-1"></i>Sobre
+            <a class="nav-link {% if request.resolver_match.namespace == 'rumix' and request.resolver_match.url_name == 'manual' %}active{% endif %}" href="{% url 'rumix:manual' %}">
+              <i class="fa-solid fa-book-open me-1"></i>Manual
             </a>
           </li>
 
@@ -178,5 +191,70 @@
 
 {% block script %}{% endblock %}
 
+
+{% if user.is_authenticated and not user.is_superuser and not user.is_staff %}
+<!-- Toast de Nova Mensagem no Chat -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+  <div id="chatToast" class="toast border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header bg-success text-white">
+      <i class="fa-solid fa-comments me-2"></i>
+      <strong class="me-auto" id="chatToastSender">Nova mensagem</strong>
+      <small>agora</small>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fechar"></button>
+    </div>
+    <div class="toast-body bg-white rounded-bottom">
+      <p class="mb-2 text-dark" id="chatToastBody"></p>
+      <a id="chatToastLink" href="{% url 'chat:index' %}" class="btn btn-sm btn-success w-100 fw-bold">
+        Abrir conversa
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const badge = document.getElementById("nav-chat-badge");
+  const toastEl = document.getElementById("chatToast");
+  if (!toastEl) return;
+
+  const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 7000 });
+  let ultimoAvisoId = Number(sessionStorage.getItem("rumix_ultimo_msg_id") || 0);
+
+  async function verificarMensagensChat() {
+    try {
+      const resp = await fetch("{% url 'chat:api_nao_lidas' %}");
+      if (!resp.ok) return;
+      const data = await resp.json();
+
+      if (badge) {
+        if (data.total > 0) {
+          badge.textContent = data.total;
+          badge.classList.remove("d-none");
+        } else {
+          badge.classList.add("d-none");
+        }
+      }
+
+      if (data.ultima && data.ultima.id > ultimoAvisoId) {
+        ultimoAvisoId = data.ultima.id;
+        sessionStorage.setItem("rumix_ultimo_msg_id", ultimoAvisoId);
+
+        // Não mostra o popup se o usuário já estiver com aquela conversa aberta na tela
+        const urlAtual = window.location.pathname;
+        if (urlAtual === `/chat/${data.ultima.conversa_id}/`) return;
+
+        document.getElementById("chatToastSender").textContent = data.ultima.remetente;
+        document.getElementById("chatToastBody").textContent = data.ultima.texto;
+        document.getElementById("chatToastLink").href = `/chat/${data.ultima.conversa_id}/`;
+        toastBootstrap.show();
+      }
+    } catch (e) {}
+  }
+
+  verificarMensagensChat();
+  setInterval(verificarMensagensChat, 4000);
+});
+</script>
+{% endif %}
 </body>
 </html>

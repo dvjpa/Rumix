@@ -23,3 +23,7 @@ def perfil(request):
 def sobre(request):
     return render(request, 'rumix/sobre.html', {'titulo': 'Sobre'})
 
+
+
+def manual(request):
+    return render(request, "rumix/manual.html")

@@ -1,0 +1,325 @@
+{% extends "rumix/base.html" %}
+{% block title %}Manual do Usuário — Rumix{% endblock %}
+
+{% block extra_css %}
+<style>
+  .manual-hero {
+    background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+  }
+  .manual-section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: #198754;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-right: 0.65rem;
+    flex-shrink: 0;
+  }
+  .role-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: #e8f5e9;
+    color: #198754;
+    border: 1px solid #c8e6c9;
+  }
+  .role-pill-admin {
+    background-color: #fff3cd;
+    color: #856404;
+    border-color: #ffeeba;
+  }
+  .menu-card {
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 1rem;
+    height: 100%;
+    background-color: #f8f9fa;
+  }
+  @media print {
+    header, footer, .no-print {
+      display: none !important;
+    }
+    body {
+      background: #fff !important;
+      font-size: 11pt !important;
+    }
+    .container {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+    .manual-hero {
+      background: #198754 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      border-radius: 8px !important;
+      padding: 1.5rem !important;
+    }
+    .manual-section {
+      box-shadow: none !important;
+      border: 1px solid #ccc !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .accordion-collapse {
+      display: block !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5" style="max-width: 960px;">
+
+  <!-- Cabeçalho / Hero -->
+  <div class="manual-hero mb-4 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <span class="badge bg-warning text-dark fw-bold px-3 py-2">GUIA PRÁTICO RUMIX</span>
+      <button type="button" onclick="window.print()" class="btn btn-light btn-sm fw-bold text-success shadow-sm no-print">
+        <i class="fa-solid fa-file-pdf me-1"></i> Baixar Manual em PDF
+      </button>
+    </div>
+    <h1 class="fw-bold mb-2">Como usar o Rumix</h1>
+    <p class="mb-0 opacity-90">
+      O Rumix organiza o gerenciamento de fazendas, rebanhos, agenda de manejo e o comércio agropecuário (vendas, trocas e leilões com pagamento PIX). Use este manual para cadastrar suas propriedades, negociar animais e falar com o suporte.
+    </p>
+  </div>
+
+  <!-- 1. Quem pode usar e como entrar -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">1. Quem pode usar e como entrar</h4>
+      <span class="role-pill">Todos os usuários</span>
+    </div>
+    <p class="text-muted">O sistema é aberto a produtores rurais, criadores e compradores interessados na gestão e comercialização de rebanhos.</p>
+    <div class="d-flex flex-column gap-2">
+      <div class="d-flex align-items-start"><span class="step-badge">1</span><div>Na barra superior da página inicial, clique em <strong>Entrar</strong> (ou <strong>Cadastrar</strong> caso ainda não tenha conta).</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">2</span><div>Para criar uma conta nova, preencha seu nome de usuário, e-mail, data de nascimento, foto de perfil opcional e senha.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">3</span><div>Faça login com seu <strong>usuário</strong> e <strong>senha</strong>.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">4</span><div>Caso esqueça sua senha, clique em <strong>Esqueci minha senha</strong> na tela de login para receber o link de redefinição no seu e-mail.</div></div>
+    </div>
+  </div>
+
+  <!-- 2. Conhecendo o menu do sistema -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">2. Conhecendo o menu do sistema</h4>
+      <span class="role-pill">Navegação</span>
+    </div>
+    <p class="text-muted">No topo da tela (ou no botão de menu ☰ no celular) você encontra:</p>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="menu-card">
+          <h6 class="fw-bold text-success"><i class="fa-solid fa-house me-1"></i> Início</h6>
+          <p class="small text-muted mb-0">Visão geral da plataforma, destaques do rebanho e atalhos rápidos.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="menu-card">
+          <h6 class="fw-bold text-success"><i class="fa-solid fa-tractor me-1"></i> Fazendas</h6>
+          <p class="small text-muted mb-0">Cadastro e gestão das suas propriedades rurais com foto e descrição.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="menu-card">
+          <h6 class="fw-bold text-success"><i class="fa-solid fa-cow me-1"></i> Animais</h6>
+          <p class="small text-muted mb-0">Controle individual de bovinos, caprinos, ovinos, suínos, equinos e cartão de vacinas.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="menu-card">
+          <h6 class="fw-bold text-success"><i class="fa-solid fa-store me-1"></i> Comércio</h6>
+          <p class="small text-muted mb-0">Anúncios de Venda Direta (PIX), Propostas de Troca e Leilões com lances em tempo real.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="menu-card">
+          <h6 class="fw-bold text-success"><i class="fa-solid fa-comments me-1"></i> Chat</h6>
+          <p class="small text-muted mb-0">Conversas diretas entre compradores e vendedores com aviso de nova mensagem na tela.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="menu-card">
+          <h6 class="fw-bold text-success"><i class="fa-solid fa-headset me-1"></i> Suporte e Perfil</h6>
+          <p class="small text-muted mb-0">Atendimento com Assistente Virtual para abrir tickets aos administradores e edição de perfil.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Cadastrar Fazendas e Animais -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">3. Cadastrar fazendas e gerenciar rebanho</h4>
+      <span class="role-pill">Produtor</span>
+    </div>
+    <div class="d-flex flex-column gap-2 mb-3">
+      <div class="d-flex align-items-start"><span class="step-badge">1</span><div>Clique em <strong>Fazendas</strong> no menu superior e selecione <strong>Nova Fazenda</strong>.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">2</span><div>Informe o nome da propriedade, adicione uma foto e descreva a estrutura ou localização.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">3</span><div>Acesse a aba <strong>Animais</strong> e clique em <strong>Cadastrar Animal</strong>.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">4</span><div>Selecione <strong>obrigatoriamente</strong> uma fazenda/local já cadastrado e preencha o nome/brinco de identificação, classificação (Bovino, Caprino, Ovino, Suíno, Equino), porte, gênero, foto do animal e comprovante de vacinas.</div></div>
+    </div>
+    <div class="alert alert-warning small mb-2">
+      <strong>Importante:</strong> Não é possível cadastrar um animal sem antes ter pelo menos uma <strong>fazenda/local</strong> cadastrada na sua conta.
+    </div>
+    <div class="alert alert-success small mb-0">
+      <strong>Dica:</strong> Você também pode registrar <strong>Eventos</strong> (vacinação, pesagem, manejo sanitário) vinculados diretamente a uma fazenda ou a um animal específico.
+    </div>
+  </div>
+
+  <!-- 4. Comércio: Venda, Troca e Leilão -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">4. Anunciar e negociar no Comércio</h4>
+      <span class="role-pill">Comprador / Vendedor</span>
+    </div>
+    <p class="text-muted">Clique no botão amarelo <strong>+ Novo Anúncio</strong> no topo da tela para publicar um item em uma das três modalidades:</p>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <div class="menu-card border-success">
+          <span class="badge bg-success mb-2">Venda</span>
+          <p class="small mb-0">Defina um preço fixo. O comprador gera o <strong>QR Code / Copia e Cola PIX</strong> na hora para concluir o pedido.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="menu-card border-primary">
+          <span class="badge bg-primary mb-2">Troca</span>
+          <p class="small mb-0">Descreva o que aceita em troca. Outros produtores enviam propostas vinculando itens cadastrados por eles.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="menu-card border-warning">
+          <span class="badge bg-warning text-dark mb-2">Leilão</span>
+          <p class="small mb-0">Informe o <strong>Lance Inicial</strong> e a data/hora de encerramento. Os interessados disputam cobrindo o maior lance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Chat entre Usuários -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">5. Conversar no Chat com outros produtores</h4>
+      <span class="role-pill">Produtor</span>
+    </div>
+    <div class="d-flex flex-column gap-2">
+      <div class="d-flex align-items-start"><span class="step-badge">1</span><div>Dentro de qualquer anúncio no <strong>Comércio</strong>, clique em <strong>Conversar com o vendedor</strong> ou acesse <strong>Chat</strong> no menu superior.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">2</span><div>Envie mensagens para tirar dúvidas sobre transporte, documentação ou estado do animal.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">3</span><div>Sempre que alguém responder enquanto você navega em outra tela do Rumix, um <strong>aviso flutuante verde</strong> aparecerá no canto inferior direito com o botão <strong>Abrir conversa</strong>.</div></div>
+    </div>
+  </div>
+
+  <!-- 6. Suporte e Assistente Virtual -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">6. Suporte e Atendimento com Administradores</h4>
+      <span class="role-pill">Todos os usuários</span>
+    </div>
+    <p class="text-muted">A aba <strong>Suporte</strong> é o canal exclusivo de contato entre os usuários e a equipe administrativa do Rumix:</p>
+    <div class="d-flex flex-column gap-2">
+      <div class="d-flex align-items-start"><span class="step-badge">1</span><div>Clique em <strong>Suporte</strong> no menu superior para abrir o <strong>Assistente Virtual Rumix</strong>.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">2</span><div>Selecione a categoria do seu atendimento (Dados Cadastrais, Fazenda/Animal, Comércio ou Outro Assunto).</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">3</span><div>Descreva sua solicitação e marque a caixa de autorização caso precise que o administrador realize algum ajuste nos seus dados não confidenciais.</div></div>
+      <div class="d-flex align-items-start"><span class="step-badge">4</span><div>Acompanhe a resposta direta do administrador no próprio histórico do ticket até que o chamado seja marcado como <strong>Resolvido</strong>.</div></div>
+    </div>
+  </div>
+
+  <!-- 7. Área da Administração -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">7. Área da Administração</h4>
+      <span class="role-pill role-pill-admin">Administradores</span>
+    </div>
+    <p class="text-muted">Contas administrativas possuem visão de auditoria e suporte técnico com regras estritas de privacidade:</p>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="menu-card">
+          <h6 class="fw-bold text-dark"><i class="fa-solid fa-ticket text-success me-1"></i> Central de Tickets</h6>
+          <p class="small text-muted mb-0">Responda diretamente aos chamados abertos pelos usuários na aba <strong>Suporte</strong> e atualize o status entre <em>Aberto</em>, <em>Em Andamento</em> e <em>Resolvido</em>.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="menu-card">
+          <h6 class="fw-bold text-dark"><i class="fa-solid fa-lock text-success me-1"></i> Edição Condicionada a Ticket</h6>
+          <p class="small text-muted mb-0">Alterações em contas, fazendas ou animais de terceiros só são liberadas no painel quando existe um ticket ativo autorizando a intervenção.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="menu-card">
+          <h6 class="fw-bold text-dark"><i class="fa-solid fa-eye-slash text-success me-1"></i> Proteção de Dados Sensíveis</h6>
+          <p class="small text-muted mb-0">Chaves PIX, QR Codes de pagamento, IDs de gateway e hashes de senha são ocultados da visão administrativa.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="menu-card">
+          <h6 class="fw-bold text-dark"><i class="fa-solid fa-database text-success me-1"></i> Consulta de Dados Gerais</h6>
+          <p class="small text-muted mb-0">Acesso às contas cadastradas, fazendas, animais, eventos e anúncios para fins de moderação e suporte.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Dúvidas frequentes (FAQ) -->
+  <div class="manual-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h4 class="fw-bold text-success mb-0">8. Dúvidas frequentes</h4>
+      <span class="role-pill">FAQ</span>
+    </div>
+    <div class="accordion" id="faqManualRumix">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+            O administrador consegue ver minhas chaves PIX ou minha senha?
+          </button>
+        </h2>
+        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqManualRumix">
+          <div class="accordion-body small text-muted">
+            Não. Senhas são criptografadas e ocultadas no sistema, e os dados financeiros de pedidos PIX (código Copia e Cola, QR Code e identificadores de pagamento) são bloqueados no painel administrativo.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+            Como faço para um administrador corrigir um dado da minha conta ou fazenda?
+          </button>
+        </h2>
+        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqManualRumix">
+          <div class="accordion-body small text-muted">
+            Acesse a aba <strong>Suporte</strong>, utilize o Assistente Virtual para abrir um ticket descrevendo a alteração desejada e mantenha marcada a opção que autoriza o administrador a realizar o ajuste.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+            Posso cadastrar animais sem antes cadastrar uma fazenda?
+          </button>
+        </h2>
+        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqManualRumix">
+          <div class="accordion-body small text-muted">
+            Não. É obrigatório cadastrar primeiro uma <strong>fazenda/local</strong> na aba <strong>Fazendas</strong> para depois vincular os animais a ela.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

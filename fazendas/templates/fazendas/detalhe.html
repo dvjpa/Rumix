@@ -2,7 +2,7 @@
 {% block title %}{{ fazenda.nome_fazenda }} - Rumix{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-center mt-4">
-    <div class="card shadow p-4" style="width: 100%; max-width: 700px;">
+    <div class="card shadow p-4 text-start" style="width: 100%; max-width: 700px;">
         <h2 class="text-center mb-3">{{ fazenda.nome_fazenda }}</h2>
         {% if fazenda.foto_fazenda %}
             <img src="{{ fazenda.foto_fazenda.url }}"
@@ -12,34 +12,51 @@
         <p><strong>Dono da fazenda:</strong> {{ fazenda.dono_fazenda }}</p>
         <p class="text-muted">{{ fazenda.sobre_fazenda }}</p>
         <hr>
-        <h4>Animais desta fazenda</h4>
-        {% if fazenda.animais.exists %}
-            <ul>
-                {% for animal in fazenda.animais.all %}
-                        <a href="{% url 'animais:detalhe' animal.id %}">
-                            {{ animal.nome_animal }}
-                        </a>
-                {% endfor %}
-            </ul>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="m-0">Animais desta fazenda</h4>
+            <a href="{% url 'animais:cadastrar' %}" class="btn btn-sm btn-success">+ Novo Animal</a>
+        </div>
+
+        {% if animais_por_tipo %}
+            {% for grupo in animais_por_tipo %}
+                <div class="mb-3">
+                    <h5 class="fw-bold text-success border-bottom pb-1">
+                        {{ grupo.tipo }} <span class="badge bg-secondary ms-1">{{ grupo.animais|length }}</span>
+                    </h5>
+                    <ul class="list-group list-group-flush">
+                        {% for animal in grupo.animais %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a href="{% url 'animais:detalhe' animal.id %}" class="text-decoration-none fw-semibold">
+                                    {{ animal.nome_animal }}
+                                </a>
+                                {% if animal.identificacao_animal %}
+                                    <span class="badge bg-light text-dark border">ID: {{ animal.identificacao_animal }}</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
         {% else %}
             <p class="text-muted">(Nenhum animal cadastrado nesta fazenda)</p>
         {% endif %}
+
         <hr>
         {% if confirm_delete %}
-            <form method="post" action="{% url 'fazendas:excluir' fazenda.id %}">
+            <form method="post" action="{% url 'fazendas:excluir' fazenda.id %}" class="text-center">
                 {% csrf_token %}
                 <p class="text-danger fw-bold">Tem certeza que deseja excluir esta fazenda?</p>
                 <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
                 <a href="{% url 'fazendas:detalhe' fazenda.id %}" class="btn btn-secondary ms-2">Cancelar</a>
             </form>
-            <div class="text-center"> 
-        {% else %} 
-            <div class="d-flex gap-2 mb-3 justify-content-center"> 
-                <a href="{% url 'fazendas:editar' fazenda.id %}" class="btn btn-primary"> Editar</a> 
-                <a href="{% url 'fazendas:lista' %}" class="btn btn-outline-secondary"> Voltar</a> 
-                <a href="{% url 'fazendas:excluir' fazenda.id %}" class="btn btn-danger"> Excluir</a> 
-            </div> 
-        {% endif %} 
+        {% else %}
+            <div class="d-flex flex-wrap gap-2 mb-3 justify-content-center">
+                <a href="{% url 'fazendas:editar' fazenda.id %}" class="btn btn-primary">Editar</a>
+                <a href="{% url 'fazendas:lista' %}" class="btn btn-outline-secondary">Voltar</a>
+                <a href="{% url 'fazendas:excluir' fazenda.id %}" class="btn btn-danger">Excluir</a>
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

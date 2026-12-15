@@ -1,0 +1,234 @@
+{% extends "rumix/base.html" %}
+{% block title %}Chat - Rumix{% endblock %}
+
+{% block extra_css %}
+<style>
+  .chat-wrapper {
+    height: 75vh;
+    min-height: 460px;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .chat-sidebar {
+    border-right: 1px solid #e9ecef;
+    overflow-y: auto;
+    height: 100%;
+  }
+  .chat-main {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    background-color: #f4f7f5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .msg-bubble {
+    max-width: 78%;
+    padding: 0.65rem 0.95rem;
+    border-radius: 14px;
+    word-wrap: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .msg-minha {
+    align-self: flex-end;
+    background-color: #198754;
+    color: #fff;
+    border-bottom-right-radius: 2px;
+  }
+  .msg-outra {
+    align-self: flex-start;
+    background-color: #ffffff;
+    color: #212529;
+    border-bottom-left-radius: 2px;
+  }
+  .msg-time {
+    font-size: 0.72rem;
+    opacity: 0.75;
+    display: block;
+    margin-top: 2px;
+    text-align: right;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row g-0 shadow-sm chat-wrapper">
+    <!-- Coluna Lateral: Conversas -->
+    <div class="col-12 col-md-4 chat-sidebar {% if conversa_ativa %}d-none d-md-block{% endif %}">
+      <div class="p-3 bg-success text-white d-flex justify-content-between align-items-center">
+        <h5 class="m-0"><i class="fa-solid fa-comments me-2"></i>Conversas</h5>
+        <button class="btn btn-sm btn-light text-success fw-bold" data-bs-toggle="modal" data-bs-target="#modalNovaConversa">
+          + Nova
+        </button>
+      </div>
+
+      <div class="list-group list-group-flush">
+        {% for item in lista_conversas %}
+          <a href="{% url 'chat:detalhe' item.obj.id %}"
+             class="list-group-item list-group-item-action py-3 {% if conversa_ativa and conversa_ativa.id == item.obj.id %}active bg-success border-success{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>{{ item.outro.get_full_name|default:item.outro.username }}</strong>
+              {% if item.nao_lidas > 0 %}
+                <span class="badge bg-danger rounded-pill">{{ item.nao_lidas }}</span>
+              {% endif %}
+            </div>
+            <small class="d-block text-truncate {% if conversa_ativa and conversa_ativa.id == item.obj.id %}text-white-50{% else %}text-muted{% endif %}">
+              {% if item.ultima %}{{ item.ultima.texto }}{% else %}Nenhuma mensagem ainda{% endif %}
+            </small>
+          </a>
+        {% empty %}
+          <div class="p-4 text-center text-muted">
+            <p class="mb-2">Você ainda não iniciou nenhuma conversa.</p>
+            <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalNovaConversa">
+              Iniciar conversa
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Coluna Principal: Mensagens -->
+    <div class="col-12 col-md-8 chat-main {% if not conversa_ativa %}d-none d-md-flex{% endif %}">
+      {% if conversa_ativa %}
+        <div class="p-3 border-bottom bg-white d-flex align-items-center gap-2">
+          <a href="{% url 'chat:index' %}" class="btn btn-sm btn-outline-secondary d-md-none">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+          <i class="fa-solid fa-circle-user fa-lg text-success"></i>
+          <div>
+            <h6 class="m-0 fw-bold">{{ outro_usuario.get_full_name|default:outro_usuario.username }}</h6>
+            <small class="text-muted">@{{ outro_usuario.username }}</small>
+          </div>
+        </div>
+
+        <div id="chat-box" class="chat-messages">
+          <div class="text-center text-muted small my-auto" id="chat-loading">Carregando mensagens...</div>
+        </div>
+
+        <form id="chat-form" class="p-2 p-sm-3 bg-white border-top d-flex gap-2">
+          {% csrf_token %}
+          <input type="text" id="chat-input" class="form-control" placeholder="Digite sua mensagem..." autocomplete="off" required>
+          <button type="submit" class="btn btn-success px-4">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      {% else %}
+        <div class="m-auto text-center text-muted p-4">
+          <i class="fa-regular fa-comments fa-3x mb-3 text-success"></i>
+          <h5>Selecione uma conversa ou inicie um novo papo</h5>
+          <p class="small">Converse com outros produtores e usuários do Rumix.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nova Conversa -->
+<div class="modal fade" id="modalNovaConversa" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Iniciar nova conversa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="list-group list-group-flush">
+          {% for u in usuarios_disponiveis %}
+            <a href="{% url 'chat:iniciar' u.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+              <div>
+                <strong>{{ u.get_full_name|default:u.username }}</strong>
+                <small class="text-muted d-block">@{{ u.username }}</small>
+              </div>
+              <span class="btn btn-sm btn-outline-success">Conversar</span>
+            </a>
+          {% empty %}
+            <p class="p-4 text-center text-muted m-0">Nenhum outro usuário cadastrado ainda.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block script %}
+{{ block.super }}
+{% if conversa_ativa %}
+<script>
+  const apiUrl = "{% url 'chat:api_mensagens' conversa_ativa.id %}";
+  const chatBox = document.getElementById('chat-box');
+  const chatForm = document.getElementById('chat-form');
+  const chatInput = document.getElementById('chat-input');
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  let lastId = 0;
+
+  function renderMensagens(lista) {
+    const loading = document.getElementById('chat-loading');
+    if (loading) loading.remove();
+
+    if (lista.length === 0 && lastId === 0) {
+      chatBox.innerHTML = '<div id="chat-empty" class="text-center text-muted small my-auto">Nenhuma mensagem ainda. Mande um oi!</div>';
+      return;
+    }
+
+    const empty = document.getElementById('chat-empty');
+    if (empty && lista.length > 0) empty.remove();
+
+    lista.forEach(m => {
+      if (m.id <= lastId) return;
+      lastId = m.id;
+
+      const div = document.createElement('div');
+      div.className = 'msg-bubble ' + (m.minha ? 'msg-minha' : 'msg-outra');
+      div.innerHTML = `<div>${m.texto.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div><span class="msg-time">${m.hora}</span>`;
+      chatBox.appendChild(div);
+    });
+
+    if (lista.length > 0) {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  }
+
+  async function carregarNovas() {
+    try {
+      const resp = await fetch(`${apiUrl}?after_id=${lastId}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        renderMensagens(data.mensagens);
+      }
+    } catch (e) {}
+  }
+
+  chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const texto = chatInput.value.trim();
+    if (!texto) return;
+    chatInput.value = '';
+
+    const formData = new FormData();
+    formData.append('texto', texto);
+
+    const resp = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': csrfToken },
+      body: formData
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      renderMensagens(data.mensagens);
+    }
+  });
+
+  carregarNovas();
+  setInterval(carregarNovas, 3000);
+</script>
+{% endif %}
+{% endblock %}

@@ -2,12 +2,12 @@
 {% load static %}
 {% block content %}
 <div class="container py-3">
-  <div class="d-flex align-items-center mb-2">
-    <button id="btn-refresh" class="btn btn-outline-secondary me-2">↻</button>
-    <h3 class="m-0">Eventos - Rumix</h3>
-    <div class="ms-auto">
-      <button id="btn-novo" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalEvento">Novo Evento - Rumix</button>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <button id="btn-refresh" class="btn btn-outline-secondary btn-sm">↻</button>
+      <h3 class="m-0 fs-5">Eventos - Rumix</h3>
     </div>
+    <button id="btn-novo" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalEvento">+ Novo Evento</button>
   </div>
   <div id="div-mensagens">{% include 'eventos/partials/_messages.html' %}</div>
   <div id="div-tabela-eventos"></div>

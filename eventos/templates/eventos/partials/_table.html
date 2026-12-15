@@ -1,30 +1,34 @@
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th>Data</th>
-      <th>Título</th>
-      <th>Fazenda</th>
-      <th>Animal</th>
-      <th>Descrição</th>
-      <th>Ações</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for e in eventos %}
-      <tr data-id="{{ e.id }}">
-        <td>{{ e.data|date:"d/m/Y H:i" }}</td>
-        <td>{{ e.titulo }}</td>
-        <td>{% if e.fazenda %}{{ e.fazenda.nome_fazenda }}{% else %}-{% endif %}</td>
-        <td>{% if e.animal %}{{ e.animal.nome_animal }}{% else %}-{% endif %}</td>
-        <td>{{ e.descricao|truncatechars:80 }}</td>
-        <td>
-          <button class="btn btn-sm btn-info btn-detail" data-url="{% url 'eventos:detail_ajax' e.id %}">Detalhar</button>
-          <button class="btn btn-sm btn-primary btn-edit" data-url="{% url 'eventos:edit_ajax' e.id %}">Editar</button>
-          <button class="btn btn-sm btn-danger btn-delete" data-url="{% url 'eventos:delete_ajax' e.id %}">Excluir</button>
-        </td>
+<div class="table-responsive">
+  <table class="table table-striped align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Título</th>
+        <th class="d-none d-md-table-cell">Fazenda</th>
+        <th class="d-none d-md-table-cell">Animal</th>
+        <th class="d-none d-lg-table-cell">Descrição</th>
+        <th class="text-end">Ações</th>
       </tr>
-    {% empty %}
-      <tr><td colspan="6" class="text-center">Nenhum evento encontrado.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {% for e in eventos %}
+        <tr data-id="{{ e.id }}">
+          <td class="text-nowrap">{{ e.data|date:"d/m/Y H:i" }}</td>
+          <td>{{ e.titulo }}</td>
+          <td class="d-none d-md-table-cell">{% if e.fazenda %}{{ e.fazenda.nome_fazenda }}{% else %}-{% endif %}</td>
+          <td class="d-none d-md-table-cell">{% if e.animal %}{{ e.animal.nome_animal }}{% else %}-{% endif %}</td>
+          <td class="d-none d-lg-table-cell">{{ e.descricao|truncatechars:80 }}</td>
+          <td class="text-end text-nowrap">
+            <div class="btn-group btn-group-sm" role="group">
+              <button class="btn btn-info btn-detail" data-url="{% url 'eventos:detail_ajax' e.id %}">Detalhar</button>
+              <button class="btn btn-primary btn-edit" data-url="{% url 'eventos:edit_ajax' e.id %}">Editar</button>
+              <button class="btn btn-danger btn-delete" data-url="{% url 'eventos:delete_ajax' e.id %}">Excluir</button>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Nenhum evento encontrado.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
